@@ -1,302 +1,116 @@
 # Expert Resumes
 
-A professional resume builder application built with Nuxt 3, Vue 3, and MongoDB. Create, customize, and export professional resumes with ease.
+A resume builder that runs entirely in the browser. Fill in the form, watch the page take shape, check it against a job post, and download a text-based PDF. Nothing is uploaded and there is no account: resumes are saved on the device.
+
+It started as a marketing site with a half-wired builder and an Express/MongoDB backend. It is now a working product with the backend removed (see [Why there is no backend](#why-there-is-no-backend)).
+
+| Builder | Review checks |
+| --- | --- |
+| ![Builder with live preview](docs/screenshots/builder.png) | ![Review panel](docs/screenshots/review.png) |
+| **Job match** | **Modern template** |
+| ![Job match panel](docs/screenshots/job-match.png) | ![Modern template, plum accent](docs/screenshots/modern-template.png) |
+| **Your resumes** | **Home** |
+| ![Resumes dialog](docs/screenshots/library.png) | ![Home page](docs/screenshots/home.png) |
+
+On a phone the builder switches between **Edit** and **Preview & review**:
+
+<img src="docs/screenshots/mobile-edit.png" alt="Builder on a phone, edit view" width="240"> <img src="docs/screenshots/mobile-preview.png" alt="Builder on a phone, preview view" width="240">
 
 ## Features
 
-- 📝 **Resume Builder**: Intuitive interface for creating professional resumes
-- 🎨 **Multiple Templates**: Choose from various professional resume templates
-- 📄 **PDF Export**: Generate and download resumes as PDF files
-- 💾 **Data Persistence**: Save resume data with MongoDB integration
-- 📱 **Responsive Design**: Fully responsive design built with Tailwind CSS
-- 🎯 **Contact Form**: Integrated contact form for client communication
-- 📊 **Analytics**: Google Analytics integration for tracking user engagement
-- ⚡ **Modern Stack**: Built with Nuxt 3, Vue 3, and Express.js
+**Builder**
+- Sections for contact details, summary, experience, projects, education and skills. Entries can be added, reordered and removed; removing shows an **Undo** toast.
+- Live preview drawn from the same document model the PDF uses, so what you see is what you get (line breaks can differ by a word or two; the page count in the preview is an estimate).
+- Two templates (Classic, Modern), five accent colours, A4 or US Letter, comfortable or compact spacing.
+- **Download PDF** produces real, selectable text in reading order, with no icons, tables, columns or images in the body. The PDF library (pdfmake and its fonts) is loaded only when you click the button.
+- Autosave to `localStorage`, with a visible status ("Saving…", "Saved on this device", "Could not save").
 
-## Tech Stack
+**Review and job match**
+- **Review** runs checks on the resume itself: missing or incomplete contact details and links, weak openers ("responsible for", "worked on"), lines with no figure, repeated first words, summaries that are too short or long, jobs or degrees whose dates run backwards, thin or very long sections, characters the PDF font cannot draw, and total length. Each finding says why it matters and has a **Go to field** button. Findings are either *fix* (something is broken) or *tip* (a judgement call).
+- **Job match** compares a pasted job post with your resume. It lists the skills and terms the post asks for that your resume does and does not contain, and can add a missing skill with one click (with Undo). It is a keyword overlap, not an "ATS score": no tool outside a real applicant tracking system can know what that system scores. Only add skills that are true.
 
-### Frontend
+**Your resumes**
+- Keep several versions (one per role). Duplicate, rename, delete (with an inline confirmation) and switch between them.
+- Export one resume or everything as JSON, and import it again on another device. Imports are validated and size-limited, and unknown or hostile data is ignored rather than trusted.
+- Two tabs open at once: the second one is told when the first has saved something newer, instead of silently overwriting it.
 
-- **Nuxt 3**: Vue.js framework for building modern web applications
-- **Vue 3**: Progressive JavaScript framework
-- **Tailwind CSS**: Utility-first CSS framework
-- **Pinia**: State management for Vue
-- **Font Awesome**: Icon library for UI components
+**Site**
+- Home, services, about and contact pages. The contact form validates inline, moves focus to an error summary, has a honeypot field, and shows real success and failure states.
+- No analytics, no third-party requests, self-hosted fonts.
 
-### Backend
+## Stack
 
-- **Express.js**: Node.js web application framework
-- **MongoDB**: NoSQL database for data storage
-- **Mongoose**: MongoDB object modeling for Node.js
-- **PDFMake**: PDF document generation library
+- Nuxt 3 (Vue 3, Vite), Pinia, Tailwind CSS 3 (the original stack)
+- pdfmake for PDF generation (lazy-loaded)
+- Fontsource packages for Inter, Newsreader and Roboto (no Google Fonts requests)
+- Node's built-in test runner for unit tests
 
-## Prerequisites
+Removed: Express, Mongoose, `cors`, `dotenv`, `body-parser`, `pdfkit`, the Google Analytics module and Font Awesome (icons are inline SVG).
 
-Before you begin, ensure you have the following installed:
+## Getting started
 
-- [Node.js](https://nodejs.org/) (v16 or higher)
-- [npm](https://www.npmjs.com/) or [pnpm](https://pnpm.io/) or [yarn](https://yarnpkg.com/)
-- [MongoDB](https://www.mongodb.com/) (local installation or MongoDB Atlas account)
-
-## Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone <repository-url>
-   cd expert-resumes
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   # or
-   pnpm install
-   # or
-   yarn install
-   ```
-
-3. **Environment Configuration**
-
-   Create a `.env` file in the root directory by copying the example file:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Update the `.env` file with your configuration:
-
-   ```env
-   # MongoDB Configuration
-   MONGODB_URI=mongodb://localhost:27017/expert-resumes
-
-   # API Configuration
-   NUXT_PUBLIC_API_BASE=http://localhost:4000
-
-   # Google Analytics (Optional)
-   NUXT_PUBLIC_GTAG_ID=your-google-analytics-id
-
-   # Server Configuration
-   PORT=4000
-   ```
-
-## Running the Application
-
-### Development Mode
-
-1. **Start MongoDB** (if running locally)
-
-   ```bash
-   mongod
-   ```
-
-2. **Start the Express backend server**
-
-   ```bash
-   node server/api/index.js
-   ```
-
-3. **Start the Nuxt development server** (in a separate terminal)
-
-   ```bash
-   npm run dev
-   ```
-
-   The application will be available at `http://localhost:3000`
-
-### Production Mode
-
-1. **Build the application**
-
-   ```bash
-   npm run build
-   ```
-
-2. **Preview the production build**
-   ```bash
-   npm run preview
-   ```
-
-## Project Structure
-
-```
-expert-resumes/
-├── assets/               # Static assets (CSS, images)
-│   ├── css/             # Global styles
-│   └── images/          # Image files
-├── components/          # Vue components
-│   └── blocks/          # Reusable component blocks
-├── layouts/             # Nuxt layouts
-├── pages/               # Application pages/routes
-│   ├── index.vue        # Home page
-│   ├── create-resume.vue # Resume builder
-│   ├── resume-preview.vue # Resume preview
-│   ├── services.vue     # Services page
-│   ├── about.vue        # About page
-│   └── contact.vue      # Contact page
-├── plugins/             # Nuxt plugins
-├── public/              # Public static files
-├── server/              # Backend server code
-│   └── api/
-│       └── index.js     # Express API server
-├── store/               # Pinia stores
-│   ├── resume.js        # Resume state management
-│   ├── admin.js         # Admin state management
-│   └── users.js         # User state management
-├── .env.example         # Environment variables template
-├── nuxt.config.ts       # Nuxt configuration
-├── tailwind.config.js   # Tailwind CSS configuration
-└── package.json         # Project dependencies
-```
-
-## API Endpoints
-
-### Resume Endpoints
-
-- `POST /api/resume` - Create a new resume
-- `GET /api/resume/:id/pdf` - Generate and retrieve resume PDF
-
-### Contact Endpoints
-
-- `POST /api/contact` - Submit a contact form message
-
-## Features in Detail
-
-### Resume Builder
-
-- **Personal Information**: Add name, email, phone, GitHub, and LinkedIn
-- **Education**: Multiple education entries with dates and details
-- **Experience**: Work experience with job titles, companies, and descriptions
-- **Projects**: Showcase your projects with descriptions and links
-- **Skills**: List your technical and soft skills
-
-### PDF Generation
-
-- Generates professional PDF resumes using PDFMake
-- Customizable templates and styling
-- Download or preview before downloading
-
-## Environment Variables
-
-| Variable               | Description                  | Required | Default                 |
-| ---------------------- | ---------------------------- | -------- | ----------------------- |
-| `MONGODB_URI`          | MongoDB connection string    | Yes      | -                       |
-| `NUXT_PUBLIC_API_BASE` | Backend API base URL         | Yes      | `http://localhost:4000` |
-| `NUXT_PUBLIC_GTAG_ID`  | Google Analytics tracking ID | No       | -                       |
-| `PORT`                 | Backend server port          | No       | `4000`                  |
-
-## Database Schema
-
-### Resume Schema
-
-```javascript
-{
-  name: String (required),
-  email: String (required),
-  phone: String (required),
-  github: String,
-  linkedin: String,
-  education: [EducationSchema],
-  experience: [ExperienceSchema],
-  skills: String,
-  project: [ProjectSchema],
-  timestamps: true
-}
-```
-
-### Contact Schema
-
-```javascript
-{
-  name: String (required),
-  email: String (required),
-  message: String (required),
-  date: Date (default: Date.now),
-  timestamps: true
-}
-```
-
-## Deployment
-
-### Deploying to Vercel (Frontend)
-
-1. Push your code to GitHub
-2. Import your repository in Vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy
-
-### Deploying Backend to Heroku/Railway
-
-1. Ensure your `server/api/index.js` is properly configured
-2. Add a `Procfile` if needed: `web: node server/api/index.js`
-3. Configure environment variables in your platform
-4. Deploy your backend
-
-### MongoDB Atlas (Cloud Database)
-
-1. Create a free account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a new cluster
-3. Get your connection string
-4. Update `MONGODB_URI` in your `.env` file
-
-## Troubleshooting
-
-### MongoDB Connection Issues
-
-- Ensure MongoDB is running: `mongod`
-- Check connection string format in `.env`
-- For MongoDB Atlas, ensure IP whitelist is configured
-
-### Port Already in Use
+Requires Node 20 or newer.
 
 ```bash
-# Kill process on port 3000
-lsof -ti:3000 | xargs kill -9
-
-# Kill process on port 4000
-lsof -ti:4000 | xargs kill -9
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-### Build Errors
+```bash
+npm test           # unit tests (resume model, document, PDF, checks, job match, storage)
+npm run build      # production server build
+npm run generate   # static site in .output/public, deployable to any static host
+npm run preview
+```
 
-- Clear the `.nuxt` directory: `rm -rf .nuxt`
-- Clear node_modules and reinstall: `rm -rf node_modules && npm install`
+### Configuration
 
-## Contributing
+There are no secrets and no required settings. One optional public setting:
 
-Contributions are welcome! Please follow these steps:
+| Variable | Purpose |
+| --- | --- |
+| `NUXT_PUBLIC_CONTACT_ENDPOINT` | If set, the contact form sends its JSON here (a form service or your own API). If empty, messages are saved in the visitor's browser and the page says so. |
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Anything under `runtimeConfig.public` is shipped to the browser, so never put a key in it. See `.env.example`.
 
-## License
+## Why there is no backend
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+The old server needed a MongoDB connection string to start, its PDF route never produced a PDF, and the client never sent the form's data to it. A resume is personal data, and the product works without a server, so the server was removed rather than repaired:
 
-## Support
+- **Storage** is `lib/storage.js` (namespaced `localStorage` with a memory fallback, corrupt-record quarantine and quota detection) behind `stores/resume.js`. To add accounts later, replace the persistence calls in that store with API calls; the rest of the app only talks to the store.
+- **Contact** goes through `composables/useContact.js`, which already supports posting to a remote endpoint.
+- **PDF** is generated in the browser from the same document model as the preview.
 
-For support, email support@expertresumes.com or create an issue in the repository.
+## Project structure
 
-## Acknowledgments
+```
+lib/             Pure logic with unit tests: resume model and validation, design tokens,
+                 document builder, pdf definition, review checks, job matching, storage
+stores/resume.js Pinia store: library, active resume, autosave, import/export
+composables/     PDF export, downloads, toasts, contact form, focus helpers
+components/
+  builder/       Form sections, preview, review and job match panels, resumes dialog
+  site/          Header, footer, logo, resume thumbnails
+  ui/            Icons, toasts, segmented control
+pages/           index, services, about, contact, create-resume
+tests/           node --test suites (52 tests, including real PDFs read back with pdftotext)
+```
 
-- [Nuxt 3](https://nuxt.com/) - The Vue.js framework
-- [Tailwind CSS](https://tailwindcss.com/) - For styling
-- [MongoDB](https://www.mongodb.com/) - Database
-- [Font Awesome](https://fontawesome.com/) - Icons
-- [PDFMake](http://pdfmake.org/) - PDF generation
+## Data and privacy
 
----
+- Everything is stored under the `expert-resumes:v1:` prefix in `localStorage`. Clearing site data removes it.
+- The example resume uses a fictional person and employers. Nothing is sent anywhere unless you set `NUXT_PUBLIC_CONTACT_ENDPOINT` and submit the contact form.
+- JSON export format: `{ "app": "expert-resumes", "version": 1, "exportedAt": "<ISO date>", "resumes": [ ... ] }`. Import also accepts a bare array or a single resume, and rejects files from a newer version.
 
-Built with ❤️ using Nuxt 3 and Vue 3
+## Accessibility
 
----
+Keyboard-operable throughout (skip link, tabs with arrow keys, native `<dialog>` for the resumes dialog, Escape to close menus), visible focus, status never conveyed by colour alone, live regions for save status and toasts, reduced-motion respected, and reflow checked at 320px. The builder and all pages were checked with axe-core (WCAG 2.1 A/AA and best practices) with no violations.
 
-## Maintenance
+## Known limits
 
-Last maintenance update: <!--LAST_UPDATED-->2026-07-05<!--/LAST_UPDATED-->
-<!-- changelog:2026-06-17 -->
-<!-- Maintenance pass: 2026-06-17 -->
+- **Job match is keyword overlap**, from a built-in dictionary of about 230 skills plus the post's repeated terms. It is a prompt for what to look at, not a score from a real ATS.
+- **PDF fonts.** The PDF uses Roboto, which covers Latin, Greek and Cyrillic and common punctuation and currency symbols. Characters outside that (Devanagari, CJK, emoji, symbols such as ✓) cannot be drawn; the builder warns where they appear instead of exporting blanks.
+- **Preview versus PDF.** Both use the same document and design tokens, but text is measured by different engines, so a line can wrap differently and the page-count estimate is approximate.
+- **Contact form** runs in demo mode (saved locally) until an endpoint is configured.
+- Tested in Chromium. Other browsers are expected to work but were not part of the test runs.
+- `npm audit` reports advisories that come from Nuxt 3's build toolchain (for example `tar` via nitropack's file tracing). They are not part of the code that runs in the browser or the server at runtime, and clearing them means moving to Nuxt 4.

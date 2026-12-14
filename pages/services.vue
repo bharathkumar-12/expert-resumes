@@ -1,74 +1,34 @@
-<template>
-	<div class="grid">
-		<div class="text-[36px] tracking-normal font-medium mx-auto p-4 text-center">Expert Resumes Services</div>
-		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-			<ServicesCard v-for="service in services"
-				:img="service.image"
-				:title="service.title"
-				:content="service.content"
-			/>
-		</div>
-	</div>
-</template>
-
 <script setup>
-const services = ref([
-	{
-        image: "/img/resume.svg",
-        title: "Custom Resume Creation",
-        content: "Tailored resumes that highlight your unique skills and experiences, designed to catch the attention of recruiters and employers."
-      },
-      {
-        image: "/img/custom-resume.svg",
-        title: "Cover Letter Writing",
-        content: "Craft compelling cover letters that highlight your qualifications and enthusiasm. Our service ensures your cover letter makes a strong first impression."
-      },
-      {
-        image: "/img/linkedin.svg",
-        title: "LinkedIn Profile Optimization",
-        content: "Enhance your LinkedIn profile to attract recruiters and employers. We optimize your profile to showcase your skills, experience, and professional brand."
-      },
-      {
-        image: "/img/coaching.svg",
-        title: "Career Coaching and Consultation",
-        content: "Get personalized career advice and consultation from experienced coaches. We help you navigate your career path and achieve your professional goals."
-      },
-      {
-        image: "/img/interview.svg",
-        title: "Interview Preparation",
-        content: "Ace your interviews with our comprehensive preparation services. We provide mock interviews, feedback, and strategies to help you succeed."
-      },
-      {
-        image: "/img/portfolio-development.svg",
-        title: "Portfolio Development",
-        content: "Build a professional portfolio that showcases your work and skills. Our service helps you create an impressive portfolio to present to potential employers."
-      },
-      {
-        image: "/img/job-app.svg",
-        title: "Job Application Assistance",
-        content: "Receive support in the job application process. We help you find suitable job opportunities and guide you through the application process."
-      },
-      {
-        image: "/img/workshop.svg",
-        title: "Workshops and Webinars",
-        content: "Participate in our workshops and webinars to gain new skills and knowledge. Our sessions cover a wide range of topics relevant to your career."
-      },
-      {
-        image: "/img/branding.svg",
-        title: "Personal Branding Services",
-        content: "Develop a strong personal brand that sets you apart in the job market. We help you create a consistent and professional brand across all platforms."
-      },
-      {
-        image: "/img/document-review.svg",
-        title: "Professional Document Review",
-        content: "Get your professional documents reviewed by our experts. We ensure your resumes, cover letters, and portfolios are polished and ready to impress."
-      }
-])
-
+import { SERVICE_GROUPS } from '~/lib/services.js';
+useHead({ title: 'Services — Expert Resumes' });
 </script>
 
-<style>
-.nav-item {
-	@apply bg-[#f8fafc] p-4 hover:bg-[#fde68a] rounded;
-}
-</style>
+<template>
+  <div class="wrap py-14 lg:py-20">
+    <p class="eyebrow">Services</p>
+    <h1 class="mt-3 max-w-3xl">Help with the parts of a job search that are easier with another person.</h1>
+    <p class="prose-copy mt-5">
+      The builder is free and works on its own. If you would like a human to write, review or coach, these are the ways Expert Resumes can help.
+      <NuxtLink to="/create-resume">Try the builder first</NuxtLink> if you are not sure.
+    </p>
+
+    <div class="mt-14 grid gap-14">
+      <section v-for="g in SERVICE_GROUPS" :key="g.id" :aria-labelledby="'g-' + g.id">
+        <div class="flex flex-wrap items-baseline gap-x-4 border-b border-line pb-3">
+          <h2 :id="'g-' + g.id" class="!text-2xl">{{ g.title }}</h2>
+          <p class="text-sm text-muted">{{ g.blurb }}</p>
+        </div>
+        <ul class="mt-6 grid gap-5 md:grid-cols-2">
+          <li v-for="s in g.items" :key="s.slug" class="card flex flex-col p-5">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#efeee9] text-ink-2"><AppIcon :name="s.icon" :size="18" /></span>
+            <h3 class="mt-4 !font-sans text-[17px] font-semibold">{{ s.title }}</h3>
+            <p class="mt-1.5 flex-1 text-[15px] text-ink-2">{{ s.text }}</p>
+            <NuxtLink :to="{ path: '/contact', query: { topic: s.slug } }" class="btn btn-secondary btn-sm mt-5 w-fit">
+              Ask about this<span class="sr-only">: {{ s.title }}</span> <AppIcon name="chevron-right" :size="14" />
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</template>
